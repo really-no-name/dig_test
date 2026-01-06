@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地问卷填写系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <style>
+        .container { max-width: 800px; }
+        .question-card { margin-bottom: 20px; border: 1px solid #dee2e6; }
+        .required::after { content: " *"; color: red; }
+        .action-buttons { position: sticky; bottom: 20px; background: white; padding: 15px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .progress { margin: 20px 0; height: 10px; }
+        .excel-preview {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            background: #f8f9fa;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow: auto;
+        }
+        .excel-cell {
+            padding: 2px 5px;
+            border: 1px solid #dee2e6;
+        }
+        .excel-header {
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h1 class="text-center mb-4">📝 问卷调查</h1>
+        
+        <!-- 文件上传区域 -->
+        <div class="card mb-4" id="uploadSection">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">📁 文件操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">上传已有问卷数据（可继续填写）</label>
+                    <input type="file" id="fileInput" class="form-control" accept=".xlsx,.xls">
+                    <div class="form-text">选择之前导出的Excel文件，可以继续填写</div>
+                </div>
+                <button id="loadFileBtn" class="btn btn-outline-info">加载文件数据</button>
+                <button id="newFormBtn" class="btn btn-outline-secondary">新建空白问卷</button>
+            </div>
+        </div>
+
+        <!-- 问卷表单 -->
+        <form id="questionnaireForm">
+            <!-- 基本信息部分 -->
+            <div class="card question-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">👤 基本信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required">姓名</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required">性别</label>
+                            <select class="form-select" name="gender" required>
+                                <option value="">请选择</option>
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required">年龄</label>
+                            <input type="number" class="form-control" name="age" min="1" max="120" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">邮箱</label>
+                            <input type="email" class="form-control" name="email">
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">联系电话</label>
+                            <input type="tel" class="form-control" name="phone">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 调查问题部分 -->
+            <div class="card question-card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">📊 调查问题</h5>
+                </div>
+                <div class="card-body">
+                    <!-- 单选题示例 -->
+                    <div class="mb-4">
+                        <label class="form-label required">1. 您对本产品的满意度如何？</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="satisfaction" value="非常满意" required>
+                            <label class="form-check-label">非常满意</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="satisfaction" value="满意">
+                            <label class="form-check-label">满意</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="satisfaction" value="一般">
+                            <label class="form-check-label">一般</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="satisfaction" value="不满意">
+                            <label class="form-check-label">不满意</label>
+                        </div>
+                    </div>
+
+                    <!-- 多选题示例 -->
+                    <div class="mb-4">
+                        <label class="form-label">2. 您通过哪些渠道了解本产品？（可多选）</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="channels" value="朋友推荐">
+                            <label class="form-check-label">朋友推荐</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="channels" value="社交媒体">
+                            <label class="form-check-label">社交媒体</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="channels" value="广告">
+                            <label class="form-check-label">广告</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="channels" value="搜索引擎">
+                            <label class="form-check-label">搜索引擎</label>
+                        </div>
+                    </div>
+
+                    <!-- 文本输入 -->
+                    <div class="mb-4">
+                        <label class="form-label required">3. 您对本产品有什么建议或意见？</label>
+                        <textarea class="form-control" name="suggestion" rows="3" required></textarea>
+                    </div>
+
+                    <!-- 评分题 -->
+                    <div class="mb-4">
+                        <label class="form-label required">4. 请为以下方面评分（1-5分）</label>
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label">产品质量</label>
+                                <select class="form-select" name="qualityScore" required>
+                                    <option value="">请评分</option>
+                                    <option value="1">1分</option>
+                                    <option value="2">2分</option>
+                                    <option value="3">3分</option>
+                                    <option value="4">4分</option>
+                                    <option value="5">5分</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label">客户服务</label>
+                                <select class="form-select" name="serviceScore" required>
+                                    <option value="">请评分</option>
+                                    <option value="1">1分</option>
+                                    <option value="2">2分</option>
+                                    <option value="3">3分</option>
+                                    <option value="4">4分</option>
+                                    <option value="5">5分</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label">性价比</label>
+                                <select class="form-select" name="valueScore" required>
+                                    <option value="">请评分</option>
+                                    <option value="1">1分</option>
+                                    <option value="2">2分</option>
+                                    <option value="3">3分</option>
+                                    <option value="4">4分</option>
+                                    <option value="5">5分</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 下拉选择题 -->
+                    <div class="mb-4">
+                        <label class="form-label required">5. 您最看重产品的哪个方面？</label>
+                        <select class="form-select" name="priority" required>
+                            <option value="">请选择</option>
+                            <option value="价格">价格</option>
+                            <option value="质量">质量</option>
+                            <option value="设计">设计</option>
+                            <option value="功能">功能</option>
+                            <option value="服务">服务</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- 进度条 -->
+        <div class="progress">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons text-center mb-5">
+            <button id="saveBtn" class="btn btn-success btn-lg">
+                💾 保存到本地Excel
+            </button>
+            <button id="previewBtn" class="btn btn-info btn-lg">
+                👁️ 预览数据
+            </button>
+            <button id="excelPreviewBtn" class="btn btn-secondary btn-lg">
+                📊 Excel预览
+            </button>
+            <button id="resetBtn" class="btn btn-warning btn-lg">
+                🔄 重置表单
+            </button>
+        </div>
+
+        <!-- 数据预览模态框 -->
+        <div class="modal fade" id="previewModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">📋 问卷数据预览</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <pre id="dataPreview" class="bg-light p-3"></pre>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Excel预览模态框 -->
+        <div class="modal fade" id="excelPreviewModal" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">📊 Excel表格预览（转置格式）</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> 注意：保存的Excel将采用转置格式，字段名在A列，数据在B列
+                        </div>
+                        <div id="excelDataPreview" class="excel-preview">
+                            <!-- Excel预览内容将动态生成 -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        class QuestionnaireManager {
+            constructor() {
+                this.form = document.getElementById('questionnaireForm');
+                this.fileInput = document.getElementById('fileInput');
+                this.initializeEventListeners();
+                this.updateProgress();
+            }
+
+            initializeEventListeners() {
+                // 加载Excel文件
+                document.getElementById('loadFileBtn').addEventListener('click', () => this.loadExcelFile());
+                
+                // 新建表单
+                document.getElementById('newFormBtn').addEventListener('click', () => this.resetForm());
+                
+                // 保存到Excel
+                document.getElementById('saveBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (this.validateForm()) {
+                        this.saveToExcel();
+                    }
+                });
+                
+                // 预览数据
+                document.getElementById('previewBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (this.validateForm()) {
+                        this.previewData();
+                    }
+                });
+                
+                // Excel预览
+                document.getElementById('excelPreviewBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (this.validateForm()) {
+                        this.previewExcelData();
+                    }
+                });
+                
+                // 重置表单
+                document.getElementById('resetBtn').addEventListener('click', () => this.resetForm());
+                
+                // 表单输入时更新进度
+                this.form.addEventListener('input', () => this.updateProgress());
+                this.form.addEventListener('change', () => this.updateProgress());
+            }
+
+            // 验证表单
+            validateForm() {
+                const requiredFields = this.form.querySelectorAll('[required]');
+                let isValid = true;
+                
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.classList.add('is-invalid');
+                        isValid = false;
+                    } else {
+                        field.classList.remove('is-invalid');
+                    }
+                });
+                
+                if (!isValid) {
+                    alert('请填写所有必填字段（标有*的字段）');
+                }
+                
+                return isValid;
+            }
+
+            // 收集表单数据
+            collectFormData() {
+                const formData = new FormData(this.form);
+                const data = {};
+                
+                // 处理单选和多选
+                this.form.querySelectorAll('input, select, textarea').forEach(element => {
+                    if (element.name) {
+                        if (element.type === 'checkbox') {
+                            if (!data[element.name]) {
+                                data[element.name] = [];
+                            }
+                            if (element.checked) {
+                                data[element.name].push(element.value);
+                            }
+                        } else if (element.type === 'radio') {
+                            if (element.checked) {
+                                data[element.name] = element.value;
+                            }
+                        } else {
+                            data[element.name] = element.value;
+                        }
+                    }
+                });
+                
+                // 将多选数组转换为字符串
+                Object.keys(data).forEach(key => {
+                    if (Array.isArray(data[key])) {
+                        data[key] = data[key].join('、');
+                    }
+                });
+                
+                // 添加时间戳
+                data['填写时间'] = new Date().toLocaleString();
+                data['唯一标识'] = 'ID_' + Date.now();
+                
+                return data;
+            }
+
+            // 保存到Excel（修改为转置格式）
+            saveToExcel() {
+                const data = this.collectFormData();
+                
+                // 创建工作簿
+                const wb = XLSX.utils.book_new();
+                
+                // 创建转置的工作表数据
+                // 转置格式：A列为字段名，B列为数据值
+                const transposedData = [];
+                
+                // 添加表头
+                transposedData.push(['字段名称', '数据值']);
+                
+                // 添加数据行（每个字段占一行）
+                Object.keys(data).forEach(key => {
+                    transposedData.push([key, data[key]]);
+                });
+                
+                // 创建工作表
+                const ws = XLSX.utils.aoa_to_sheet(transposedData);
+                
+                // 设置列宽：第一列宽一些，第二列更宽一些
+                ws['!cols'] = [
+                    { wch: 20 },  // A列宽度
+                    { wch: 40 }   // B列宽度
+                ];
+                
+                // 设置第一行（表头）样式
+                const headerRange = XLSX.utils.decode_range(ws['!ref']);
+                for (let C = headerRange.s.c; C <= headerRange.e.c; ++C) {
+                    const headerCell = XLSX.utils.encode_cell({ r: 0, c: C });
+                    if (!ws[headerCell]) continue;
+                    ws[headerCell].s = {
+                        font: { bold: true, color: { rgb: "FFFFFF" } },
+                        fill: { fgColor: { rgb: "4F81BD" } },
+                        alignment: { horizontal: "center" }
+                    };
+                }
+                
+                // 添加工作表到工作簿
+                XLSX.utils.book_append_sheet(wb, ws, '问卷数据');
+                
+                // 生成文件名
+                const fileName = `问卷数据_${data['姓名'] || '匿名'}_${new Date().toISOString().split('T')[0]}.xlsx`;
+                
+                // 导出Excel文件
+                XLSX.writeFile(wb, fileName);
+                
+                alert(`问卷数据已保存到本地Excel文件！\n文件名: ${fileName}\n格式: 转置格式（字段名在A列，数据在B列）`);
+            }
+
+            // 从Excel文件加载数据（支持转置格式）
+            async loadExcelFile() {
+                const file = this.fileInput.files[0];
+                if (!file) {
+                    alert('请先选择一个Excel文件');
+                    return;
+                }
+                
+                try {
+                    const data = await file.arrayBuffer();
+                    const workbook = XLSX.read(data);
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    
+                    if (jsonData.length < 2) {
+                        alert('Excel文件格式不正确');
+                        return;
+                    }
+                    
+                    // 检查是否为转置格式（第一行是["字段名称", "数据值"]）
+                    const isTransposed = jsonData[0][0] === '字段名称' && jsonData[0][1] === '数据值';
+                    
+                    let formData = {};
+                    
+                    if (isTransposed) {
+                        // 处理转置格式
+                        for (let i = 1; i < jsonData.length; i++) {
+                            const row = jsonData[i];
+                            if (row && row[0] && row[0].trim()) {
+                                formData[row[0]] = row[1] || '';
+                            }
+                        }
+                    } else {
+                        // 处理普通格式
+                        const headers = jsonData[0];
+                        const rowData = jsonData[1] || [];
+                        headers.forEach((header, index) => {
+                            if (header && header.trim()) {
+                                formData[header] = rowData[index] || '';
+                            }
+                        });
+                    }
+                    
+                    // 清空表单
+                    this.resetForm();
+                    
+                    // 填充表单数据
+                    Object.keys(formData).forEach(key => {
+                        const element = this.form.querySelector(`[name="${key}"]`);
+                        if (element) {
+                            const value = formData[key] || '';
+                            
+                            if (element.type === 'checkbox') {
+                                // 处理多选框
+                                const values = String(value).split('、');
+                                if (values.includes(element.value)) {
+                                    element.checked = true;
+                                }
+                            } else if (element.type === 'radio') {
+                                // 处理单选框
+                                if (element.value === value) {
+                                    element.checked = true;
+                                }
+                            } else {
+                                // 处理其他输入
+                                element.value = value;
+                            }
+                        }
+                    });
+                    
+                    this.updateProgress();
+                    alert('问卷数据已加载成功！\n检测到' + (isTransposed ? '转置格式' : '普通格式') + '文件');
+                    
+                } catch (error) {
+                    console.error('读取Excel文件出错:', error);
+                    alert('读取Excel文件失败，请确保文件格式正确');
+                }
+            }
+
+            // 预览数据
+            previewData() {
+                const data = this.collectFormData();
+                const preview = document.getElementById('dataPreview');
+                preview.textContent = JSON.stringify(data, null, 2);
+                
+                const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+                modal.show();
+            }
+
+            // 预览Excel数据（转置格式）
+            previewExcelData() {
+                const data = this.collectFormData();
+                const previewContainer = document.getElementById('excelDataPreview');
+                
+                // 生成HTML表格预览
+                let html = '<table class="table table-bordered table-sm">';
+                html += '<thead class="table-dark"><tr><th>A列（字段名）</th><th>B列（数据值）</th></tr></thead>';
+                html += '<tbody>';
+                
+                Object.keys(data).forEach(key => {
+                    html += `<tr>
+                        <td class="excel-cell excel-header">${this.escapeHtml(key)}</td>
+                        <td class="excel-cell">${this.escapeHtml(data[key])}</td>
+                    </tr>`;
+                });
+                
+                html += '</tbody></table>';
+                
+                previewContainer.innerHTML = html;
+                
+                const modal = new bootstrap.Modal(document.getElementById('excelPreviewModal'));
+                modal.show();
+            }
+
+            // HTML转义
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // 重置表单
+            resetForm() {
+                if (confirm('确定要重置表单吗？所有已填写的内容将会丢失。')) {
+                    this.form.reset();
+                    this.updateProgress();
+                    this.fileInput.value = '';
+                }
+            }
+
+            // 更新进度条
+            updateProgress() {
+                const requiredFields = this.form.querySelectorAll('[required]');
+                let filledCount = 0;
+                
+                requiredFields.forEach(field => {
+                    if (field.value.trim()) {
+                        filledCount++;
+                    }
+                });
+                
+                const progress = Math.round((filledCount / requiredFields.length) * 100);
+                const progressBar = document.getElementById('progressBar');
+                progressBar.style.width = `${progress}%`;
+                progressBar.textContent = `${progress}%`;
+                
+                // 更新进度条颜色
+                if (progress < 50) {
+                    progressBar.className = 'progress-bar bg-danger';
+                } else if (progress < 100) {
+                    progressBar.className = 'progress-bar bg-warning';
+                } else {
+                    progressBar.className = 'progress-bar bg-success';
+                }
+            }
+        }
+
+        // 初始化问卷管理器
+        document.addEventListener('DOMContentLoaded', () => {
+            const questionnaireManager = new QuestionnaireManager();
+            
+            // 显示欢迎信息
+            console.log('问卷系统已加载完成！');
+            console.log('功能说明：');
+            console.log('1. 填写问卷并保存为转置格式Excel文件（字段名在A列，数据在B列）');
+            console.log('2. 上传已保存的Excel文件继续填写（支持转置和普通格式）');
+            console.log('3. 所有操作均在本地完成，无需网络');
+        });
+    </script>
+</body>
+</html>
