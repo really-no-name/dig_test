@@ -1,0 +1,300 @@
+<!--
+公开招标问卷页面
+包含招标文件评审和投标人评估两大部分
+-->
+<div class="page-content">
+    <!-- 页面标题 -->
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-success mb-3">📊 公开招标问卷</h1>
+        <p class="lead text-muted">公开招标项目评估与投标人评审</p>
+    </div>
+
+    <!-- 第一部分：招标文件评审 -->
+    <div class="custom-card mb-4">
+        <div class="custom-card-header bg-success">
+            <h2 class="h4 mb-0"><i class="bi bi-file-earmark-text me-2"></i>第一部分：招标文件评审</h2>
+        </div>
+        <div class="card-body">
+            <!-- 问题1：单选题示例 -->
+            <div class="mb-4">
+                <label class="form-label required fw-semibold">
+                    <span class="badge bg-primary me-2">1</span>
+                    招标文件是否完整？
+                </label>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="docComplete" value="是" id="docCompleteYes" required>
+                    <label class="form-check-label" for="docCompleteYes">
+                        是，文件内容完整齐全
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="docComplete" value="否" id="docCompleteNo">
+                    <label class="form-check-label" for="docCompleteNo">
+                        否，文件存在缺失内容
+                    </label>
+                </div>
+                <div class="form-text text-muted mt-2">
+                    <i class="bi bi-info-circle me-1"></i>
+                    请根据招标文件的实际完整性进行判断
+                </div>
+            </div>
+
+            <!-- 问题2：评分题示例 -->
+            <div class="mb-4">
+                <label class="form-label required fw-semibold">
+                    <span class="badge bg-primary me-2">2</span>
+                    请对招标文件质量进行评分（1-10分）
+                </label>
+                <div class="d-flex align-items-center">
+                    <span class="me-2 text-muted">1分（较差）</span>
+                    <input type="range" class="form-range flex-grow-1" name="docQualityScore" 
+                           min="1" max="10" value="5" step="1" required>
+                    <span class="ms-2 text-muted">10分（优秀）</span>
+                    <span class="ms-3 fw-bold text-primary" id="docQualityScoreValue">5分</span>
+                </div>
+                <div class="row mt-2">
+                    <div class="col text-center">
+                        <small class="text-muted">文件规范性</small>
+                    </div>
+                    <div class="col text-center">
+                        <small class="text-muted">内容完整性</small>
+                    </div>
+                    <div class="col text-center">
+                        <small class="text-muted">技术要求明确</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 问题3：多选题示例 -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold">
+                    <span class="badge bg-primary me-2">3</span>
+                    招标文件包含哪些必要内容？（可多选）
+                </label>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="docContents" value="投标人资格要求" id="content1">
+                            <label class="form-check-label" for="content1">
+                                投标人资格要求
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="docContents" value="技术规格要求" id="content2">
+                            <label class="form-check-label" for="content2">
+                                技术规格要求
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="docContents" value="评审标准和方法" id="content3">
+                            <label class="form-check-label" for="content3">
+                                评审标准和方法
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="docContents" value="合同主要条款" id="content4">
+                            <label class="form-check-label" for="content4">
+                                合同主要条款
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 第二部分：投标人评估 -->
+    <div class="custom-card mb-4">
+        <div class="custom-card-header bg-info">
+            <h2 class="h4 mb-0"><i class="bi bi-people me-2"></i>第二部分：投标人评估</h2>
+        </div>
+        <div class="card-body">
+            <!-- 问题4：矩阵题示例 -->
+            <div class="mb-4">
+                <label class="form-label required fw-semibold">
+                    <span class="badge bg-primary me-2">4</span>
+                    请评估以下投标人资质：
+                </label>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="30%">评估项目</th>
+                                <th class="text-center">优秀</th>
+                                <th class="text-center">良好</th>
+                                <th class="text-center">一般</th>
+                                <th class="text-center">较差</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>技术能力</strong><br>
+                                    <small class="text-muted">专业技术水平与实施能力</small>
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="techAbility" value="优秀" required>
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="techAbility" value="良好">
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="techAbility" value="一般">
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="techAbility" value="较差">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>财务状况</strong><br>
+                                    <small class="text-muted">财务稳定性和资金实力</small>
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="financialStatus" value="优秀" required>
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="financialStatus" value="良好">
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="financialStatus" value="一般">
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="financialStatus" value="较差">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>项目经验</strong><br>
+                                    <small class="text-muted">类似项目的成功案例</small>
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="projectExp" value="优秀" required>
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="projectExp" value="良好">
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="projectExp" value="一般">
+                                </td>
+                                <td class="text-center">
+                                    <input type="radio" name="projectExp" value="较差">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 问题5：排序题示例 -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold">
+                    <span class="badge bg-primary me-2">5</span>
+                    请对投标人关注因素进行排序（1为最重要）
+                </label>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">最重要因素</label>
+                        <select class="form-select" name="factorRank1">
+                            <option value="">请选择</option>
+                            <option value="价格">价格因素</option>
+                            <option value="质量">质量因素</option>
+                            <option value="工期">交付工期</option>
+                            <option value="服务">售后服务</option>
+                            <option value="技术">技术水平</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">次重要因素</label>
+                        <select class="form-select" name="factorRank2">
+                            <option value="">请选择</option>
+                            <option value="价格">价格因素</option>
+                            <option value="质量">质量因素</option>
+                            <option value="工期">交付工期</option>
+                            <option value="服务">售后服务</option>
+                            <option value="技术">技术水平</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">第三重要因素</label>
+                        <select class="form-select" name="factorRank3">
+                            <option value="">请选择</option>
+                            <option value="价格">价格因素</option>
+                            <option value="质量">质量因素</option>
+                            <option value="工期">交付工期</option>
+                            <option value="服务">售后服务</option>
+                            <option value="技术">技术水平</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-text text-muted">
+                    <i class="bi bi-lightbulb me-1"></i>
+                    请根据项目特点，综合考虑各因素的重要性
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示信息 -->
+    <div class="alert alert-warning">
+        <h5 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>填写提示</h5>
+        <ul class="mb-0">
+            <li>请根据实际情况客观填写，确保评估的准确性</li>
+            <li>所有标有<span class="text-danger">*</span>的题目为必填项</li>
+            <li>数据会自动保存，可随时返回修改</li>
+            <li>完成填写后请点击底部"完成问卷"按钮导出报告</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+// 公开招标问卷页面特定脚本
+document.addEventListener('DOMContentLoaded', function() {
+    // 实时显示评分值
+    const rangeInput = document.querySelector('input[name="docQualityScore"]');
+    const displayEl = document.getElementById('docQualityScoreValue');
+    
+    if (rangeInput && displayEl) {
+        // 初始显示
+        displayEl.textContent = rangeInput.value + '分';
+        
+        // 变化时更新
+        rangeInput.addEventListener('input', function() {
+            displayEl.textContent = this.value + '分';
+        });
+    }
+    
+    // 添加表格行的悬停效果
+    const tableRows = document.querySelectorAll('table tbody tr');
+    tableRows.forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            this.style.backgroundColor = '#f8f9fa';
+        });
+        row.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = '';
+        });
+    });
+    
+    // 防止重复选择（排序题）
+    const sortSelects = document.querySelectorAll('select[name^="factorRank"]');
+    sortSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            const selectedValue = this.value;
+            if (!selectedValue) return;
+            
+            sortSelects.forEach(otherSelect => {
+                if (otherSelect !== this && otherSelect.value === selectedValue) {
+                    otherSelect.value = '';
+                    Utils.showToast('不能重复选择同一因素', 'warning');
+                }
+            });
+        });
+    });
+});
+</script>

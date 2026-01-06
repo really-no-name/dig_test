@@ -1,0 +1,321 @@
+<!--
+首页 - 采购问卷系统
+包含文件操作和基本信息填写
+-->
+<div class="page-content">
+    <!-- 页面标题 -->
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-primary mb-3">📋 采购问卷系统</h1>
+        <p class="lead text-muted">专业采购问卷调查工具，支持多种采购方式评估</p>
+    </div>
+
+    <!-- 文件操作区域 -->
+    <div class="custom-card mb-4">
+        <div class="custom-card-header">
+            <h2 class="h4 mb-0"><i class="bi bi-folder me-2"></i>文件操作</h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-upload me-1"></i>上传已有问卷数据
+                    </label>
+                    <input type="file" id="fileInput" class="form-control" accept=".xlsx,.xls,.csv">
+                    <div class="form-text text-muted mt-2">
+                        <i class="bi bi-info-circle me-1"></i>
+                        支持上传之前导出的Excel文件，可以继续填写或查看历史数据
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end mb-3">
+                    <button id="loadFileBtn" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-cloud-upload me-2"></i>加载文件
+                    </button>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <button id="newFormBtn" class="btn btn-outline-secondary">
+                    <i class="bi bi-plus-circle me-2"></i>新建问卷
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 基本信息表单 -->
+    <div class="custom-card">
+        <div class="custom-card-header">
+            <h2 class="h4 mb-0"><i class="bi bi-card-checklist me-2"></i>基本信息</h2>
+        </div>
+        <div class="card-body">
+            <form id="basicInfoForm">
+                <div class="row">
+                    <!-- 项目名称 -->
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label required fw-semibold">
+                            <i class="bi bi-building me-1"></i>项目名称
+                        </label>
+                        <input type="text" class="form-control" name="projectName" required
+                               placeholder="请输入项目名称">
+                        <div class="form-text">
+                            例如：XX公司2024年度服务器采购项目
+                        </div>
+                    </div>
+
+                    <!-- 采购方式 -->
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label required fw-semibold">
+                            <i class="bi bi-gear me-1"></i>采购方式
+                        </label>
+                        <select class="form-select" name="procurementMethod" id="procurementMethod" required>
+                            <option value="" disabled selected>请选择采购方式</option>
+                            <option value="公开招标">公开招标</option>
+                            <option value="邀请招标">邀请招标</option>
+                            <option value="竞争性谈判">竞争性谈判</option>
+                            <option value="单一来源采购">单一来源采购</option>
+                        </select>
+                        <div class="form-text">
+                            选择后将进入对应的专业问卷
+                        </div>
+                    </div>
+
+                    <!-- 填写人员 -->
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label required fw-semibold">
+                            <i class="bi bi-person me-1"></i>填写人员
+                        </label>
+                        <input type="text" class="form-control" name="filler" required
+                               placeholder="请输入填写人姓名">
+                        <div class="form-text">
+                            负责填写本问卷的人员姓名
+                        </div>
+                    </div>
+
+                    <!-- 填写日期 -->
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label required fw-semibold">
+                            <i class="bi bi-calendar me-1"></i>填写日期
+                        </label>
+                        <input type="date" class="form-control" name="fillDate" required>
+                        <div class="form-text">
+                            问卷填写日期
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 采购方式说明 -->
+                <div class="alert alert-info mt-4">
+                    <h5 class="alert-heading"><i class="bi bi-info-circle me-2"></i>采购方式说明</h5>
+                    <div class="row mt-3">
+                        <div class="col-md-3 mb-2">
+                            <strong>公开招标：</strong>向社会公开发布招标公告
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <strong>邀请招标：</strong>向特定供应商发出招标邀请
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <strong>竞争性谈判：</strong>与多家供应商谈判确定
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <strong>单一来源：</strong>向单一供应商直接采购
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 进度指示 -->
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <small>填写进度</small>
+                        <small id="basicInfoProgress">0%</small>
+                    </div>
+                    <div class="progress-container">
+                        <div id="basicInfoProgressBar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 下一步操作区域 -->
+    <div class="custom-card mt-4">
+        <div class="card-body text-center">
+            <h4 class="mb-3">准备开始问卷</h4>
+            <p class="text-muted mb-4">填写完基本信息后，请点击下方按钮进入专业问卷</p>
+            
+            <!-- 专用下一步按钮区域 -->
+            <div class="next-step-section">
+                <button id="nextStepBtn" class="btn btn-primary btn-lg px-5 py-3" disabled>
+                    <i class="bi bi-lock me-2"></i>
+                    请先完成所有必填项
+                </button>
+                <p class="small text-muted mt-2">
+                    根据您选择的采购方式，系统将展示相应的专业问卷
+                </p>
+            </div>
+            
+            <!-- 当前选择的采购方式提示 -->
+            <div id="methodHint" class="alert alert-info mt-3" style="display: none;">
+                <i class="bi bi-info-circle me-2"></i>
+                您选择的采购方式：<strong id="selectedMethodText"></strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- 操作指南 -->
+    <div class="mt-5">
+        <h3 class="h5 text-center text-muted mb-4">
+            <i class="bi bi-lightbulb me-2"></i>操作指南
+        </h3>
+        <div class="row text-center">
+            <div class="col-md-3 mb-3">
+                <div class="p-3 border rounded">
+                    <i class="bi bi-1-circle text-primary fs-1 mb-2"></i>
+                    <h6>填写基本信息</h6>
+                    <p class="small text-muted">准确填写项目相关信息</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="p-3 border rounded">
+                    <i class="bi bi-2-circle text-success fs-1 mb-2"></i>
+                    <h6>选择采购方式</h6>
+                    <p class="small text-muted">根据项目需求选择合适方式</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="p-3 border rounded">
+                    <i class="bi bi-3-circle text-warning fs-1 mb-2"></i>
+                    <h6>填写专业问卷</h6>
+                    <p class="small text-muted">回答采购方式相关的专业问题</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="p-3 border rounded">
+                    <i class="bi bi-4-circle text-danger fs-1 mb-2"></i>
+                    <h6>导出分析报告</h6>
+                    <p class="small text-muted">生成Excel格式的完整报告</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 首页特定脚本
+document.addEventListener('DOMContentLoaded', function() {
+    // 绑定首页特定事件
+    document.getElementById('loadFileBtn').addEventListener('click', function() {
+        const fileInput = document.getElementById('fileInput');
+        if (fileInput.files.length === 0) {
+            Utils.showToast('请先选择要上传的文件', 'warning');
+            return;
+        }
+        
+        // 触发文件选择事件
+        const event = new Event('change');
+        fileInput.dispatchEvent(event);
+    });
+    
+    document.getElementById('newFormBtn').addEventListener('click', function() {
+        if (confirm('确定要创建新问卷吗？当前未保存的数据将会丢失。')) {
+            window.app.questionnaireManager.resetAllData();
+            location.reload();
+        }
+    });
+    
+    // 专用下一步按钮事件
+    document.getElementById('nextStepBtn').addEventListener('click', function() {
+        // 触发暂存按钮的点击事件
+        const tempSaveBtn = document.getElementById('tempSaveBtn');
+        if (tempSaveBtn) {
+            tempSaveBtn.click();
+        }
+    });
+    
+    // 监听采购方式变化，显示提示
+    const procurementMethodSelect = document.getElementById('procurementMethod');
+    const methodHint = document.getElementById('methodHint');
+    const selectedMethodText = document.getElementById('selectedMethodText');
+    
+    if (procurementMethodSelect) {
+        procurementMethodSelect.addEventListener('change', function() {
+            if (this.value) {
+                methodHint.style.display = 'block';
+                selectedMethodText.textContent = this.value;
+                
+                // 更新下一步按钮文本
+                const nextStepBtn = document.getElementById('nextStepBtn');
+                if (nextStepBtn && !nextStepBtn.disabled) {
+                    nextStepBtn.innerHTML = `
+                        <i class="bi bi-arrow-right-circle me-2"></i>
+                        下一步：进入${this.value}问卷
+                    `;
+                }
+            } else {
+                methodHint.style.display = 'none';
+            }
+        });
+    }
+    
+    // 实时更新进度
+    function updateProgress() {
+        const requiredFields = document.querySelectorAll('#basicInfoForm [required]');
+        let filledCount = 0;
+        
+        requiredFields.forEach(field => {
+            if (field.value && field.value.trim()) {
+                filledCount++;
+            }
+        });
+        
+        const progress = Math.round((filledCount / requiredFields.length) * 100);
+        const progressBar = document.getElementById('basicInfoProgressBar');
+        const progressText = document.getElementById('basicInfoProgress');
+        
+        if (progressBar) {
+            progressBar.style.width = `${progress}%`;
+        }
+        if (progressText) {
+            progressText.textContent = `${progress}%`;
+        }
+        
+        // 更新下一步按钮状态
+        const nextStepBtn = document.getElementById('nextStepBtn');
+        if (nextStepBtn) {
+            if (progress === 100) {
+                nextStepBtn.disabled = false;
+                nextStepBtn.classList.remove('btn-secondary');
+                nextStepBtn.classList.add('btn-primary');
+                
+                // 更新按钮文本
+                const method = procurementMethodSelect ? procurementMethodSelect.value : '';
+                if (method) {
+                    nextStepBtn.innerHTML = `
+                        <i class="bi bi-arrow-right-circle me-2"></i>
+                        下一步：进入${method}问卷
+                    `;
+                } else {
+                    nextStepBtn.innerHTML = `
+                        <i class="bi bi-arrow-right-circle me-2"></i>
+                        下一步：进入专业问卷
+                    `;
+                }
+            } else {
+                nextStepBtn.disabled = true;
+                nextStepBtn.classList.remove('btn-primary');
+                nextStepBtn.classList.add('btn-secondary');
+                nextStepBtn.innerHTML = `
+                    <i class="bi bi-lock me-2"></i>
+                    请先完成所有必填项
+                `;
+            }
+        }
+    }
+    
+    // 监听表单变化
+    const form = document.getElementById('basicInfoForm');
+    if (form) {
+        form.addEventListener('input', updateProgress);
+        form.addEventListener('change', updateProgress);
+        // 初始更新
+        updateProgress();
+    }
+});
+</script>
